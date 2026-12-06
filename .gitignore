@@ -48,3 +48,24 @@ Thumbs.db
 .metadata/
 # (Optional) Ignore the local settings directory if you don't want to share code formatting/UI preferences
 # .settings/
+# Keil uVision build output
+Objects/
+Listings/
+
+# Keil generated files
+*.axf
+*.crf
+*.dep
+*.lnp
+*.lst
+*.sbr
+*.build_log.htm
+
+# Keil IDE user-specific files
+*.uvguix
+*.uvguix.*
+*.uvgui
+*.uvgui.*
+
+# Backup files
+*.bak

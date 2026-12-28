@@ -1,193 +1,150 @@
 # IoT Lab Homework
 
-A collection of STM32-based IoT lab exercises from [Valvano](https://users.ece.utexas.edu/~valvano/Volume1/labs.html) for learning embedded programming. Each lab was developed with **STM32CubeIDE / STM32CubeMX**, **C**, the **STM32 HAL library**, and a few open-source libraries found on GitHub.
+Tổng hợp các bài thực hành lập trình nhúng STM32. Các project sử dụng **C**, **ARM Assembly**, **STM32CubeIDE**, **STM32CubeMX** và **STM32 HAL** trên STM32F103 và STM32F401.
 
-> This README is only a short summary. For more detailed explanations and the reasoning behind my design choices, see my weekly progress report slides (Vietnamese):
-> [Google Slides](https://docs.google.com/presentation/d/1YPuxtM02O0CWDc4GCb5DM86VsOLfvX1zrCVpzRzVggM/edit?usp=sharing)
+Tài liệu tiến độ và giải thích chi tiết theo từng tuần: [Google Slides](https://docs.google.com/presentation/d/1YPuxtM02O0CWDc4GCb5DM86VsOLfvX1zrCVpzRzVggM/edit?usp=sharing)
 
-## Table of Contents
+## Tổng quan
 
-- [Lab 1: Parity Checker](#lab-1-parity-checker)
-- [Lab 2: Function Practice and OLED Display](#lab-2-function-practice-and-oled-display)
-- [Lab 3: LED Brightness Control](#lab-3-led-brightness-control)
-- [Lab 5: Traffic Light Controller with OLED UI](#lab-5-traffic-light-controller-with-oled-ui)
-- [Lab 6: Piano with DAC](#lab-6-piano-with-dac)
-- [Lab 7: ST7735 Display and Number Conversion](#lab-7-st7735-display-and-number-conversion)
-- [Lab 8: ADC and Position Display](#lab-8-adc-and-position-display)
-- [Lab 9H: Potentiometer and IR Data Link](#lab-9h-potentiometer-and-ir-data-link)
-- [Tools and Technologies](#tools-and-technologies)
-- [Summary](#summary)
-  
-> **Note:** Lab 4 is not present in this repository.
----
+| Bài | Chủ đề | Thư mục |
+| --- | --- | --- |
+| 1 | Kiểm tra parity bằng ARM Assembly | [`lab 1/stm_parity`](lab%201/stm_parity) |
+| 2 | Hàm C và màn hình OLED SSD1306 | [`lab 2/stm_func`](lab%202/stm_func) |
+| 3 | Điều khiển LED bằng timer | [`lab 3/stm_led`](lab%203/stm_led) |
+| 4 | Chưa có trong repository | - |
+| 5 | Bộ điều khiển đèn giao thông bằng finite-state machine | [`lab 5/stm_traffic_led`](lab%205/stm_traffic_led) |
+| 6 | Đàn piano bằng DAC | [`lab 6/Lab6_PianoDAC`](lab%206/Lab6_PianoDAC) |
+| 7 | Hiển thị và chuyển đổi số trên LCD ST7735 | [`lab 7/st7735_drv`](lab%207/st7735_drv) |
+| 8 | Đọc ADC và hiển thị vị trí | [`lab 8/Lab8_ADC`](lab%208/Lab8_ADC) |
+| 9 | Truyền dữ liệu qua UART | [`lab 9/Lab9_UART`](lab%209/Lab9_UART) |
+| 9H | Truyền dữ liệu qua liên kết hồng ngoại | [`lab 9H/adc_f401`](lab%209H/adc_f401) |
+| 10 | Thiết kế trò chơi trên LCD ST7735 | [`lab 10/Lab10_DesignGame1`](lab%2010/Lab10_DesignGame1) |
 
-## Lab 1: Parity Checker
+## Phần cứng
 
-### Goal
+- STM32F103C8T6 (Blue Pill)
+- STM32F401CCU6 (Black Pill)
+- OLED SSD1306
+- LCD ST7735 1.8 inch
+- Nút nhấn, biến trở, DAC, LED IR và phototransistor
 
-- Read three input buttons and determine whether the number of pressed inputs is odd or even.
-- Write the parity function in ARM Cortex assembly.
-- Use the result to switch an onboard LED.
+## Công nghệ sử dụng
 
-### How it was done
+- GPIO và EXTI
+- Timer và SysTick
+- ADC và DAC
+- SPI và USART
+- STM32 HAL và CMSIS
+- `stm32-ssd1306` cho OLED
+- Finite-state machine
+- FIFO, ring buffer và packet parsing
 
-1. Configured GPIO pins `PA3`, `PA4`, and `PA5` as digital inputs.
-2. Read the button states in a loop.
-3. Combined the readings into a single binary value.
-4. Passed the value to a custom parity function written in assembly.
-5. Used the result to turn the LED on or off with `HAL_GPIO_WritePin()`.
+## Nội dung từng bài
 
----
+### Lab 1 - Parity Checker
 
-## Lab 2: Function Practice and OLED Display
+Đọc ba đầu vào GPIO, gộp trạng thái nút nhấn và tính parity bằng hàm ARM Assembly. Kết quả parity được dùng để điều khiển LED.
 
-### Goal
+- Nguồn chính: `lab 1/stm_parity/Core/Src/main.c`
+- Assembly: `lab 1/stm_parity/Core/Src/parity.s`
 
-- Practice writing reusable C functions.
-- Display text on an SSD1306 OLED screen.
+### Lab 2 - Function Practice and OLED
 
-### How it was done
+Luyện tập viết hàm C, khởi tạo I2C và hiển thị văn bản trên OLED SSD1306 bằng thư viện `stm32-ssd1306`.
 
-1. Created an STM32 project and initialized I2C for the OLED module.
-2. Used the [afiskon/stm32-ssd1306](https://github.com/afiskon/stm32-ssd1306) driver to send display commands and text.
-3. Implemented the following functions:
-   - `SayHello()`
-   - `Distance()`
-   - `OverLap()`
+- Nguồn chính: `lab 2/stm_func/Core/Src/main.c`
 
-The program continuously prints "Hello!" on the OLED screen and demonstrates simple function-based logic.
+### Lab 3 - LED Brightness Control
 
----
+Dùng `TIM2` để điều khiển LED theo chế độ nhấp nháy hoặc hiệu ứng breathing. Nút nhấn được dùng để chuyển trạng thái.
 
-## Lab 3: LED Brightness Control
+- Nguồn chính: `lab 3/stm_led/Core/Src/main.c`
 
-### Goal
+### Lab 4
 
-- Learn timer-based control and LED brightness modulation.
-- Implement blinking and breathing effects.
+Lab 4 chưa có project trong repository này.
 
-### How it was done
+### Lab 5 - Traffic Light Controller
 
-1. Used `TIM2` as a timer interrupt source.
-2. Configured a GPIO pin to drive the LED output.
-3. Created a brightness variable that rises and falls smoothly to produce the breathing effect.
-4. Added button-based logic to switch between **blinking** and **breathing** modes.
-5. Implemented simple debouncing using state tracking and timing checks.
+Mô phỏng hệ thống đèn giao thông bằng finite-state machine và hiển thị trạng thái trên OLED. Các trạng thái bao gồm Go, Wait và Clear cho các hướng South, West và Walk.
 
----
+- Nguồn chính: `lab 5/stm_traffic_led/Core/Src/main.c`
 
-## Lab 5: Traffic Light Controller with OLED UI
+### Lab 6 - Piano with DAC
 
-### Goal
+Sử dụng bốn nút nhấn để phát nốt D4, F4, A4 và B4. Một bảng sin 64 mẫu được cập nhật từ SysTick để tạo sóng và xuất qua 6-bit DAC trên GPIOA.
 
-- Build a finite-state machine (FSM) simulation of a crossroad traffic light.
-- Show the traffic light status on an OLED display.
+- Nguồn chính: `lab 6/Lab6_PianoDAC/mainlab6.c`
+- Module âm thanh: `lab 6/Lab6_PianoDAC/Sound.c`
+- Module DAC: `lab 6/Lab6_PianoDAC/DAC.c`
 
-> **Note:** The original lesson calls for physical LEDs for the traffic lights, but I chose an OLED screen because I think it is more intuitive.
+### Lab 7 - ST7735 and Number Conversion
 
-### How it was done
+Giao tiếp LCD ST7735 1.8 inch qua SPI1. Cài đặt hàm chuyển số nguyên thập phân và fixed-point sang chuỗi để hiển thị.
 
-Designed a state machine with the following phases:
+- Nguồn chính: `lab 7/st7735_drv/Core/Src/main.c`
 
-| State | Description |
-| --- | --- |
-| **Go South** | South is green, all other roads are red |
-| **Wait South** | South is yellow, all other roads are red |
-| **Clear South** | All roads are red; waiting for the west/walk light to change |
-| **Go West** | West is green, all other roads are red |
-| **Wait West** | West is yellow, all other roads are red |
-| **Clear West** | All roads are red; waiting for the south/walk light to change |
-| **Go Walk** | Walk is green, all other roads are red |
-| **Wait Walk** | Walk is yellow, all other roads are red |
-| **Clear Walk** | All roads are red; waiting for the west/south light to change |
+### Lab 8 - ADC and Position Display
 
-Implementation:
+Đọc biến trở bằng ADC1, lấy mẫu định kỳ với `TIM3`, chuyển đổi giá trị ADC sang khoảng cách và hiển thị trên LCD ST7735.
 
-1. Read input signals from GPIO pins to determine which traffic direction is active.
-2. Updated the light state and timer values according to the current FSM state.
-3. Used SSD1306 functions to draw the crossroad and show the current light values and remaining time.
+- Nguồn chính: `lab 8/Lab8_ADC/Core/Src/main.c`
 
----
+### Lab 9 - Concurrent UART
 
-## Lab 6: Piano with DAC
+Board STM32F103 lấy giá trị từ ADC và gửi frame `<xxxxx>\n` qua USART1. Board nhận đưa byte vào FIFO, kiểm tra và giải mã packet trước khi hiển thị lên LCD.
 
-### Goal
+- Nguồn chính: `lab 9/Lab9_UART/Core/Src/main.c`
+- UART: `lab 9/Lab9_UART/Core/Src/UART1.c`
+- Packet: `lab 9/Lab9_UART/Core/Src/Packet.c`
 
-- Generate notes through a digital-to-analog converter (DAC).
-- Use four buttons as musical keys.
+### Lab 9H - Infrared Data Link
 
-### How it was done
+Thực hiện truyền dữ liệu vị trí qua UART hồng ngoại:
 
-1. Initialized the STM32F103 and keypad input.
-2. Mapped each key to a predefined pitch.
-3. Used timer-driven DAC output to generate the corresponding sound.
-4. Stopped the sound when no key is pressed.
+- STM32F401 đọc giá trị biến trở bằng ADC.
+- USART1 điều khiển IR LED phát dữ liệu.
+- `PB7`, EXTI và `TIM4` thực hiện software UART để thu dữ liệu.
+- Frame có header và XOR checksum.
+- LCD ST7735 hiển thị giá trị nhận, byte thô và lỗi truyền.
 
-The implementation maps D4, F4, A4, and B4 to four button states.
+- Nguồn chính: `lab 9H/adc_f401/Core/Src/main.c`
 
----
+### Lab 10 - Design Game
 
-## Lab 7: ST7735 Display and Number Conversion
+Xây dựng trò chơi Flappy-style trên LCD ST7735:
 
-### Goal
+- `TIM2` sinh hiệu ứng âm thanh bằng DAC.
+- `TIM3` lấy mẫu biến trở điều chỉnh tốc độ.
+- `TIM4` cập nhật frame game.
+- Nút FLAP điều khiển chim.
+- Nút PAUSE tạm dừng hoặc tiếp tục.
+- Hiển thị điểm, điểm cao nhất và các sprite trên LCD.
 
-- Interface an STM32F401 board with a 1.8-inch ST7735 LCD over SPI.
-- Practice converting integers to displayable text.
+- Nguồn chính: `lab 10/Lab10_DesignGame1/Core/Src/main.c`
+- Logic game: `lab 10/Lab10_DesignGame1/Core/Src/Game.c`
 
-### How it was done
+## Cấu trúc repository
 
-1. Initialized the ST7735 driver and SPI1.
-2. Implemented `Dec2String()` to convert unsigned integers to decimal text.
-3. Implemented `Fix2String()` to format fixed-point-style values.
-4. Displayed test values for both conversion functions on the LCD.
+```text
+lab 1/    # ARM Assembly parity
+lab 2/    # C function và OLED
+lab 3/    # Timer và LED
+lab 5/    # Traffic-light FSM
+lab 6/    # Piano với DAC
+lab 7/    # ST7735 và number conversion
+lab 8/    # ADC và position display
+lab 9/    # UART truyền/nhận
+lab 9H/   # IR data link
+lab 10/   # Game design
+```
 
----
+## Mở và build project
 
-## Lab 8: ADC and Position Display
+1. Cài **STM32CubeIDE**.
+2. Chọn `File > Open Projects from File System`.
+3. Chọn thư mục project cần mở.
+4. Mở file `.ioc` để kiểm tra clock và cấu hình ngoại vi.
+5. Build và nạp firmware bằng ST-Link.
 
-### Goal
-
-- Read an analog potentiometer through the ADC.
-- Convert the ADC reading into a position in centimeters.
-- Display the measured position on an ST7735 LCD.
-
-### How it was done
-
-1. Configured ADC1 and TIM3 on an STM32F103 board.
-2. Used a timer interrupt to periodically average ADC samples.
-3. Converted the ADC value to a position using `Convert()`.
-4. Formatted the result and drew it on the ST7735 display.
-
----
-
-## Lab 9H: Potentiometer and IR Data Link
-
-### Goal
-
-- Read a potentiometer on one STM32F401 board.
-- Transmit the measured rotation value to a second board over an infrared data link.
-- Decode and display both the local and received values.
-
-### How it was done
-
-1. Reused the ADC, timer, and ST7735 setup from Lab 8.
-2. Sent a fixed-length frame over hardware USART through an IR LED.
-3. Implemented software UART reception on PB7 using an EXTI edge trigger and TIM4 sampling.
-4. Added frame headers and XOR checksums to validate received data.
-5. Added an LCD status view for local rotation, received rotation, raw bytes, and error counters.
-
----
-
-## Tools and Technologies
-
-- **Microcontrollers:** STM32F103 "Blue Pill" and STM32F401 "Black Pill" boards.
-- **IDE / configuration:** STM32CubeIDE and STM32CubeMX
-- **Libraries:** STM32 HAL; [stm32-ssd1306](https://github.com/afiskon/stm32-ssd1306) for OLED displays
-- **Displays:** SSD1306 OLED and ST7735 LCD
-- **Peripherals:** GPIO, timers, ADC, DAC, SPI, USART, and infrared modules
-
----
-
-## Summary
-
-These projects provide hands-on practice with STM32 embedded development, from GPIO and timers to analog conversion, displays, audio output, and wireless-style data communication.
+Kiểm tra đúng board STM32, chân GPIO, mức điện áp và loại module ngoại vi trước khi nạp.

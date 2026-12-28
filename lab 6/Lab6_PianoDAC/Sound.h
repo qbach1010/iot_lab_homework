@@ -2,7 +2,7 @@
 #define SOUND_H
 #include <stdint.h>
 #define SOUND_D4    2937U
-#define SOUND_F4   	3700U
+#define SOUND_F4    3492U
 #define SOUND_A4    4400U
 #define SOUND_B4    4939U
 void Sound_Init(void);

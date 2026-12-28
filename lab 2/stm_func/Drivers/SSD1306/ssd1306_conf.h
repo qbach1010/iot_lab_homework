@@ -54,7 +54,7 @@
 
 #define SSD1306_INCLUDE_FONT_16x15
 
-#define SSD1306_WIDTH           64
+#define SSD1306_WIDTH           128
 
 // If your screen horizontal axis does not start
 // in column 0 you can use this define to

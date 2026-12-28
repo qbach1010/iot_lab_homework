@@ -192,8 +192,8 @@ int main(void)
 				state = BLINKING;
 			}
 
-			// Advance duty cycle when Change switch is flipped in EITHER direction
-			if (change_event == BTN_PRESSED || change_event == BTN_RELEASED) {
+			// Advance duty cycle on button press only (BTN_PRESSED)
+			if (change_event == BTN_PRESSED) {
 				dc_idx++;
 				if (dc_idx > 4) dc_idx = 0;
 			}

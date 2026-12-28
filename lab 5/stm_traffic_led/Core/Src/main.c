@@ -172,15 +172,15 @@ void Display_Traffic_UI(Led south, Led west, Led walk, uint32_t time) {
 
 	    char buf[20];
 	    //dong ho dem thoi gian sang cua cac led
-	    snprintf(buf, sizeof(buf), "S:%s %2lus", led_names[south], time);
+	    snprintf(buf, sizeof(buf), "S:%s %2lus", led_names[south], time / 1000U);
 	    ssd1306_SetCursor(48, 5);
 	    ssd1306_WriteString(buf, Font_6x8, White);
 
-	    snprintf(buf, sizeof(buf), "W:%s %2lus", led_names[west], time);
+	    snprintf(buf, sizeof(buf), "W:%s %2lus", led_names[west], time / 1000U);
 	    ssd1306_SetCursor(2, 27);
 	    ssd1306_WriteString(buf, Font_6x8, White);
 
-	    snprintf(buf, sizeof(buf), "WLK:%s %2lus", led_names[walk], time);
+	    snprintf(buf, sizeof(buf), "WLK:%s %2lus", led_names[walk], time / 1000U);
 	    ssd1306_SetCursor(48, 50);
 	    ssd1306_WriteString(buf, Font_6x8, White);
 
